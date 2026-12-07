@@ -4,7 +4,7 @@
 
 Edge / Chrome 扩展（Manifest V3），纯前端、无后端、无账号、数据只存本地。
 
-![界面预览](界面预览.png)
+![AI看基 - 基金ETF实时行情](store/01-自选行情.png)
 
 ---
 
@@ -23,15 +23,20 @@ Edge / Chrome 扩展（Manifest V3），纯前端、无后端、无账号、数�
 
 ## 截图
 
-| 深色列表 | 统计看板 | AI 问基 |
+| 自选行情 · 深色 | 持仓盈亏 · 浅色 | 统计看板 |
 |---|---|---|
-| ![](界面预览.png) | ![](统计看板.png) | ![](AI问基.png) |
+| ![](store/01-自选行情.png) | ![](store/02-持仓盈亏.png) | ![](store/03-统计看板.png) |
 
-| 设置与主题 | 浅色 · 青碧 | 深色 · 靛紫 |
-|---|---|---|
-| ![](设置与导入导出.png) | ![](主题-青碧浅色.png) | ![](主题-靛紫深色.png) |
+| AI 问基 | 主题皮肤 |
+|---|---|
+| ![](store/04-AI问基.png) | ![](store/05-主题皮肤.png) |
 
 ## 安装
+
+**方式零：Edge 商店（审核中）**
+
+已提交 Microsoft Edge Add-ons，商店 ID `ORDCKGWXGJP0`，通过后链接为
+`https://microsoftedge.microsoft.com/addons/detail/ORDCKGWXGJP0`。
 
 **方式一：源码加载（推荐，便于改）**
 
@@ -76,6 +81,8 @@ background.js      # Service Worker：定时拉行情、算平均、更新角标
 popup.html/css/js  # 弹窗界面：列表 / 看板 / AI / 设置
 icons/             # 图标
 使用说明.md         # 中文使用手册
+store/             # 商店素材：5 张 1280×800 截图、300×300 图标、440×280 宣传图
+privacy.html       # 隐私政策页（GitHub Pages 同上架商店填的地址）
 ```
 
 校验打包（生成 .crx 仅用于本地检查，商店传 zip）：
