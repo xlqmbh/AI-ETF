@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>AI看基</title>
+<link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="pulse" id="pulse"></span>
+      <h1>AI看基</h1>
+      <span class="status" id="statusText">加载中…</span>
+    </div>
+    <div class="tools">
+      <button id="dashBtn" class="icon-btn txt" title="切换到统计看板">看板</button>
+      <button id="aiBtn" class="icon-btn aibtn" title="AI 问基" aria-label="AI 问基"><span class="ai-glyph">AI</span></button>
+      <button id="addOpenBtn" class="icon-btn add" title="添加自选基金" aria-label="添加自选基金">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+      </button>
+      <button id="refreshBtn" class="icon-btn" title="立即刷新" aria-label="立即刷新">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></svg>
+      </button>
+      <button id="settingsBtn" class="icon-btn" title="设置" aria-label="设置">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div id="listView">
+  <section class="indices" id="indices"></section>
+
+  <section class="summary">
+    <div class="sum-item">
+      <span class="sum-label">自选平均</span>
+      <span class="sum-value" id="avgPct">--</span>
+    </div>
+    <div class="sum-item">
+      <span class="sum-label">持仓市值</span>
+      <span class="sum-value" id="totalValue">--</span>
+    </div>
+    <div class="sum-item">
+      <span class="sum-label">持仓盈亏</span>
+      <span class="sum-value" id="totalPl">--</span>
+      <span class="sum-sub" id="totalPlPct"></span>
+    </div>
+    <div class="sum-item">
+      <span class="sum-label">更新时间</span>
+      <span class="sum-value small" id="updateTime">--</span>
+    </div>
+  </section>
+
+  <section class="list" id="list"></section>
+  </div>
+
+  <section class="dash" id="dashView" hidden>
+    <div id="dashCards"></div>
+
+    <div class="block">
+      <div class="block-head"><span>持仓市值 · 按行业</span><span class="block-sub" id="sectorTotal"></span></div>
+      <div class="stackbar" id="stackBar"></div>
+      <div class="legend" id="stackLegend"></div>
+    </div>
+
+    <div class="block">
+      <div class="block-head"><span>行业盈亏</span><span class="block-sub">盈红亏绿</span></div>
+      <div class="plrows" id="sectorPl"></div>
+    </div>
+
+    <div class="block">
+      <div class="block-head"><span>持仓明细</span><span class="block-sub">按市值排序</span></div>
+      <div class="plrows" id="dashHoldings"></div>
+    </div>
+
+    <div class="block">
+      <div class="block-head"><span>诊断指标</span><span class="block-sub" id="dashMeta"></span></div>
+      <div class="kv" id="dashKv"></div>
+    </div>
+  </section>
+
+
+  <section class="ai" id="aiView" hidden>
+    <div class="ai-head">
+      <div class="ai-title"><span class="ai-badge">AI</span> 问基<span class="ai-model" id="aiModel">未配置</span></div>
+      <button id="aiCfgBtn" class="mini">配置</button>
+    </div>
+
+    <div class="ai-cfg" id="aiCfg" hidden>
+      <div class="field">
+        <label for="aiBase">接口地址（OpenAI 兼容，含 /v1）</label>
+        <input id="aiBase" type="text" placeholder="https://api.openai.com/v1">
+      </div>
+      <div class="field">
+        <label for="aiKey">API Key</label>
+        <input id="aiKey" type="password" placeholder="sk-…">
+      </div>
+      <div class="field">
+        <label for="aiModelName">模型名</label>
+        <input id="aiModelName" type="text" placeholder="gpt-4o-mini / doubao-pro-32k…">
+      </div>
+      <div class="field">
+        <div class="label-row">
+          <label for="aiPrompt">基金咨询提示词（可自行改写）</label>
+          <button id="aiPromptToggle" class="mini link">展开/收起</button>
+          <button id="aiPromptReset" class="mini link">恢复默认</button>
+        </div>
+        <textarea id="aiPrompt" rows="4" spellcheck="false"></textarea>
+        <div class="prompt-hint">留空 = 用内置默认（灰色示例即默认内容）。末尾的持仓与行情底稿由扩展每次自动附加，不用自己写。</div>
+      </div>
+      <div class="ai-cfg-actions">
+        <button id="aiSaveCfg" class="primary">保存</button>
+        <button id="aiTest" class="mini">测试连通</button>
+      </div>
+      <div class="ai-perm" id="aiPermRow" hidden>
+        <span id="aiPermText">还没授予该接口域名的访问权限，请求会被浏览器拦截。</span>
+        <button id="aiPermBtn" class="mini">授权域名</button>
+      </div>
+      <div class="note">Key 只保存在本机浏览器存储里，请求直接发给你填的接口，不经过任何第三方。非官方接口需兼容 /chat/completions。首次保存会申请该域名的访问权限。</div>
+    </div>
+
+    <div class="chat" id="chatList"></div>
+
+    <div class="hot" id="hotQ">
+      <button class="hot-btn" data-q="分析目前的持仓情况，并给出建议">分析目前的持仓情况，并给出建议</button>
+    </div>
+
+    <div class="chat-input">
+      <textarea id="chatText" rows="1" placeholder="问点基金相关的问题，例如：我的仓位集中度风险大吗"></textarea>
+      <button id="chatSend" class="primary">发送</button>
+    </div>
+    <div class="tip" id="aiTip"></div>
+  </section>
+
+  <div class="tip" id="tip"></div>
+
+  <div class="modal" id="settingsPanel" hidden>
+    <div class="modal-card setcard">
+      <div class="setcard-head">
+        <h2>设置</h2>
+        <button id="settingsClose" class="modal-x" title="关闭" aria-label="关闭设置">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <div class="set-list">
+        <div class="set-row">
+          <label>主题模式</label>
+          <div class="seg" id="themeSeg">
+            <button type="button" data-theme-val="auto">跟随系统</button>
+            <button type="button" data-theme-val="light">浅色</button>
+            <button type="button" data-theme-val="dark">深色</button>
+          </div>
+        </div>
+        <div class="set-row">
+          <label>强调色</label>
+          <div class="seg" id="accentSeg">
+            <button type="button" data-accent-val="blue"><span class="dotc" style="background:#4C93FF"></span>科技蓝</button>
+            <button type="button" data-accent-val="teal"><span class="dotc" style="background:#2DD4BF"></span>青碧</button>
+            <button type="button" data-accent-val="violet"><span class="dotc" style="background:#A78BFA"></span>靛紫</button>
+          </div>
+        </div>
+        <div class="set-row">
+          <label for="intervalSel">刷新间隔</label>
+          <select id="intervalSel">
+            <option value="30">30 秒</option>
+            <option value="60">1 分钟</option>
+            <option value="120">2 分钟</option>
+            <option value="300">5 分钟</option>
+          </select>
+        </div>
+        <div class="set-row">
+          <label for="thresholdInput">涨跌提醒阈值</label>
+          <div class="inline">
+            <input id="thresholdInput" type="number" min="0.1" max="20" step="0.1"> <span>%</span>
+            <input id="notifyChk" type="checkbox"> <label for="notifyChk" class="chk">系统通知</label>
+          </div>
+        </div>
+        <div class="set-row">
+          <label for="sortChk">按涨跌幅排序</label>
+          <input id="sortChk" type="checkbox">
+        </div>
+        <div class="set-row">
+          <label>自选数据</label>
+          <div class="inline">
+            <button id="exportBtn" class="mini">导出</button>
+            <button id="importBtn" class="mini">导入</button>
+            <input id="importFile" type="file" accept=".json,application/json" hidden>
+            <input id="importReplace" type="checkbox"> <label for="importReplace" class="chk">覆盖</label>
+          </div>
+        </div>
+      </div>
+      <div class="set-actions">
+        <button id="saveSettings" class="primary">保存设置</button>
+        <button id="clearBtn" class="danger">清空自选</button>
+      </div>
+      <div class="note">
+        场内 ETF / LOF 取自交易所实时行情（最近的成交数据）；场外基金按监管要求已无盘中估值，
+        此处显示基金公司最新披露的单位净值与当日净值涨跌幅。持仓盈亏按最新价（或最新净值）实时计算。
+      </div>
+
+      <div class="set-promo">
+        <span class="promo-ico" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M12 3.2l1.8 4.7 4.7 1.8-4.7 1.8L12 16.2l-1.8-4.7L5.5 9.7l4.7-1.8L12 3.2z"/><path d="M18.4 15.6l.9 2.3 2.3.9-2.3.9-.9 2.3-.9-2.3-2.3-.9 2.3-.9.9-2.3z"/></svg>
+        </span>
+        <div class="promo-body">
+          <b>支持个性化定制</b>
+          <span>有需要请联系作者</span>
+          <a class="promo-mail" id="promoMail" href="mailto:82998276@qq.com" title="点击复制邮箱">82998276@qq.com</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer id="footer">数据来源：东方财富公开行情 · 仅自选展示，不构成投资建议</footer>
+
+  <div class="modal" id="modal" hidden>
+    <div class="modal-card">
+      <h2>设置持仓</h2>
+      <div class="modal-name" id="modalName"></div>
+      <div class="field">
+        <label for="mCost">成本价（元 / 份）</label>
+        <input id="mCost" type="number" min="0" step="0.0001" placeholder="如 4.100">
+      </div>
+      <div class="field">
+        <label for="mShares">持有份额</label>
+        <input id="mShares" type="number" min="0" step="0.01" placeholder="如 1000">
+      </div>
+      <div class="field">
+        <label for="mSector">行业分类（可选，用于看板统计）</label>
+        <input id="mSector" type="text" list="sectorList" maxlength="12" placeholder="留空则自动识别">
+        <datalist id="sectorList"></datalist>
+      </div>
+      <div class="modal-preview" id="modalPreview"></div>
+      <div class="modal-actions">
+        <button id="mSave" class="primary">保存</button>
+        <button id="mClear">清除持仓</button>
+        <button id="mCancel">取消</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="addModal" hidden>
+    <div class="modal-card">
+      <h2>添加自选</h2>
+      <div class="field">
+        <label for="aCode">基金 / ETF 代码</label>
+        <input id="aCode" type="text" inputmode="numeric" maxlength="6" placeholder="6 位代码，如 510300">
+      </div>
+      <div class="field">
+        <label for="aCost">持仓成本价（可选，元 / 份）</label>
+        <input id="aCost" type="number" min="0" step="0.0001" placeholder="如 4.100">
+      </div>
+      <div class="field">
+        <label for="aShares">持有份额（可选，与成本价配套填）</label>
+        <input id="aShares" type="number" min="0" step="0.01" placeholder="如 1000">
+      </div>
+      <div class="modal-preview" id="addPreview">填好成本价和份额后，加入后自动算实时盈亏（盈利红、亏损绿）</div>
+      <div class="modal-actions">
+        <button id="aSave" class="primary">添加</button>
+        <button id="aCancel">取消</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
