@@ -33,10 +33,11 @@ Edge / Chrome 扩展（Manifest V3），纯前端、无后端、无账号、数�
 
 ## 安装
 
-**方式零：Edge 商店（审核中）**
+**方式零：Edge 商店（已上架）**
 
-已提交 Microsoft Edge Add-ons，商店 ID `ORDCKGWXGJP0`，通过后链接为
-`https://microsoftedge.microsoft.com/addons/detail/ORDCKGWXGJP0`。
+[→ 在 Microsoft Edge 加载项中安装 AI看基](https://microsoftedge.microsoft.com/addons/detail/eelomcphbjgpmjljklgflbfgkenklpman)
+
+商店 ID `ORDCKGWXGJP0`，版本 v1.4.5，上架日期 2026-12-07。
 
 **方式一：源码加载（推荐，便于改）**
 
