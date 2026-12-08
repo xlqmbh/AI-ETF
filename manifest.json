@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "AI看基 - 基金ETF实时行情",
-  "version": "1.4.5",
+  "version": "1.4.6",
   "description": "基金与 ETF 实时行情、持仓盈亏、行业看板与 AI 问答：自选涨跌一眼看清，支持涨跌提醒和角标显示。",
   "minimum_chrome_version": "121",
   "permissions": [
